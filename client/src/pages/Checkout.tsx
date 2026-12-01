@@ -7,7 +7,22 @@ import { formatPrice, usePageMeta } from "../lib/format";
 import Totals from "../components/Totals";
 import CouponForm from "../components/CouponForm";
 
-const STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+/** Estados con su nombre completo, en orden alfabético. Al servidor y a la pasarela se envía el código de dos letras. */
+const STATES: [code: string, name: string][] = [
+  ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"],
+  ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"],
+  ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"],
+  ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"],
+  ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"],
+  ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"],
+  ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"],
+  ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"],
+  ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"],
+  ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"],
+  ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"],
+  ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"],
+  ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"],
+];
 
 type Form = {
   email: string; firstName: string; lastName: string; phone: string; address1: string; address2: string;
@@ -119,7 +134,7 @@ export default function Checkout() {
           if (!form.researchAcknowledged) return;
           placeOrder.mutate({
             ...form,
-            state: form.state as (typeof STATES)[number] as never,
+            state: form.state as never,
             address2: form.address2 || null,
             customerNote: form.customerNote || null,
             researchAcknowledged: true,
@@ -165,7 +180,7 @@ export default function Checkout() {
               <Field label="State" error={errorFor("state")}>
                 <select autoComplete="address-level1" required value={form.state} onChange={set("state")} className="field">
                   <option value="">Select</option>
-                  {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                 </select>
               </Field>
               <Field label="ZIP code" error={errorFor("zip")}>
