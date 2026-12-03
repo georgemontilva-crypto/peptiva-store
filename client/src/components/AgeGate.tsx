@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { lockScroll } from "../lib/scrollLock";
 import Logo from "./Logo";
 
 const KEY = "peptiva.researcher.v1";
@@ -31,8 +32,7 @@ export default function AgeGate() {
 
   useEffect(() => {
     if (!show) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
 
     const focusables = () =>
       Array.from(
@@ -61,7 +61,7 @@ export default function AgeGate() {
     };
     document.addEventListener("keydown", onKey, true);
     return () => {
-      document.body.style.overflow = prev;
+      unlock();
       document.removeEventListener("keydown", onKey, true);
     };
   }, [show]);

@@ -7,7 +7,6 @@ const COLUMNS: { title: string; links: { to: string; label: string }[] }[] = [
     title: "Catalog",
     links: [
       { to: "/shop", label: "All Research Peptides" },
-      { to: "/shop?category=bundle-save", label: "Bundle Pricing" },
       { to: "/coas", label: "Certificates of Analysis" },
     ],
   },

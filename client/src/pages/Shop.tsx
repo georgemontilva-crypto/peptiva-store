@@ -20,6 +20,8 @@ export default function Shop() {
   const cats = trpc.catalog.categories.useQuery();
   const products = trpc.catalog.products.useQuery(category ? { category } : undefined);
   const current = cats.data?.find((c) => c.slug === category);
+  // Solo se ofrecen como filtro las categorías que separan algo: ni vacías ni con el catálogo entero
+  const filters = (cats.data ?? []).filter((c) => c.slug === category || (c.productCount > 0 && !c.coversAll));
   usePageMeta(
     `${current?.name ?? "Research Peptides"} | 99%+ HPLC Purity | Peptiva Supplies`,
     current?.name
@@ -57,14 +59,16 @@ export default function Shop() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{current?.name ?? "Shop"}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{current?.name ?? "Research Peptides"}</h1>
       <p className="mt-3 max-w-xl text-slate">Every compound ships with a published certificate of analysis. Buy 2 of an item for 10% off, 3+ for 15% off.</p>
 
       <div className="mt-8 flex flex-col gap-4 border-b border-line pb-6 sm:mt-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          <Chip to="/shop" active={!category} label="All" />
-          {cats.data?.map((c) => <Chip key={c.slug} to={`/shop?category=${c.slug}`} active={c.slug === category} label={c.name} />)}
-        </div>
+        {filters.length ? (
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <Chip to="/shop" active={!category} label="All" />
+            {filters.map((c) => <Chip key={c.slug} to={`/shop?category=${c.slug}`} active={c.slug === category} label={c.name} />)}
+          </div>
+        ) : <span aria-hidden className="hidden lg:block" />}
         <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:gap-3">
           <label htmlFor="shop-search" className="sr-only">Search products</label>
           <input id="shop-search" type="search" value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder="Search compounds" className="field w-full py-2 lg:w-56" />

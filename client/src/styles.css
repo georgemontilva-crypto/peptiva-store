@@ -21,7 +21,8 @@
 }
 
 @layer base {
-html { color: var(--color-ink); background: #fff; scroll-behavior: smooth; }
+/* scrollbar-gutter: el ancho de la barra queda reservado, así la página no salta al bloquear el scroll */
+html { color: var(--color-ink); background: #fff; scroll-behavior: smooth; scrollbar-gutter: stable; }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* Titulares negros, muy juntos y con tracking cerrado */
 h1, h2, h3, h4 { font-family: var(--font-display); color: var(--color-ink); text-wrap: balance; letter-spacing: -0.02em; line-height: 1.08; }

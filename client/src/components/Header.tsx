@@ -1,41 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../lib/cart";
+import { lockScroll } from "../lib/scrollLock";
 import { MAIN_NAV, type NavItem } from "../lib/site";
 import Logo from "./Logo";
 
 export default function Header() {
   const cart = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const [headerH, setHeaderH] = useState(92);
 
+  // Cualquier cambio de dirección cierra el menú, también cuando solo cambia el filtro (?category=…)
   useEffect(() => {
     setMenuOpen(false);
-  }, [pathname, hash]);
+  }, [pathname, hash, search]);
 
-  useEffect(() => {
-    if (menuOpen && headerRef.current) setHeaderH(headerRef.current.getBoundingClientRect().height);
-  }, [menuOpen]);
+  const toggleMenu = () => {
+    // La altura se mide antes de abrir: con el menú abierto el header pasa a fijo y deja un hueco de ese alto
+    if (!menuOpen && headerRef.current) setHeaderH(headerRef.current.getBoundingClientRect().height);
+    setMenuOpen((v) => !v);
+  };
 
-  // Bloquea el scroll de la página mientras el menú móvil está abierto
+  // Con el menú abierto la página de detrás no se mueve
   useEffect(() => {
     if (!menuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      unlock();
       document.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40">
+    <>
+    {/* Mientras el menú está abierto el header va fijo arriba (así el panel nunca se separa de él) y este hueco guarda su sitio */}
+    {menuOpen ? <div aria-hidden style={{ height: headerH }} /> : null}
+    <header ref={headerRef} className={menuOpen ? "fixed inset-x-0 top-0 z-40" : "sticky top-0 z-40"}>
       <div className="border-b border-line bg-white/90 backdrop-blur-md">
         <div className="wrap flex h-16 items-center justify-between gap-4 sm:h-[4.75rem]">
           <Link to="/" aria-label="Peptiva Supplies home" className="shrink-0">
@@ -81,7 +87,7 @@ export default function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={toggleMenu}
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -98,6 +104,7 @@ export default function Header() {
 
       {menuOpen ? <MobileMenu top={headerH} onClose={() => setMenuOpen(false)} /> : null}
     </header>
+    </>
   );
 }
 
@@ -109,7 +116,15 @@ function MobileMenu({ onClose, top }: { onClose: () => void; top: number }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden" style={{ top }}>
       <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/30" onClick={onClose} />
-      <nav id="mobile-menu" aria-label="Mobile" className="mobile-menu-enter safe-bottom relative flex max-h-full flex-col overflow-y-auto rounded-b-3xl bg-white px-5 pb-6 pt-2 shadow-2xl">
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile"
+        // Tocar un enlace cierra el menú aunque lleve a la página en la que ya se está
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) onClose();
+        }}
+        className="mobile-menu-enter safe-bottom relative flex max-h-full flex-col overflow-y-auto overscroll-contain rounded-b-3xl bg-white px-5 pb-6 pt-2 shadow-2xl"
+      >
         {MAIN_NAV.map((item) =>
           item.children ? (
             <div key={item.label} className="border-b border-line">
@@ -144,7 +159,7 @@ function MobileMenu({ onClose, top }: { onClose: () => void; top: number }) {
           ),
         )}
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <Link to="/shop" className="btn btn-primary">Shop all</Link>
+          <Link to="/track-order" className="btn btn-primary">Track order</Link>
           <Link to="/my-account" className="btn btn-ghost">My account</Link>
         </div>
         <a href="mailto:support@peptivasupplies.com" className="mt-4 text-center text-sm font-medium text-slate">support@peptivasupplies.com</a>

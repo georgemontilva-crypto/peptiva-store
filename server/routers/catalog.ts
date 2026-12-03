@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { db, schema } from "../db";
 import { publicProcedure, router } from "../trpc";
@@ -16,7 +16,27 @@ async function variantsFor(ids: number[]) {
 }
 
 export const catalogRouter = router({
-  categories: publicProcedure.query(() => db.select().from(categories).orderBy(asc(categories.sortOrder))),
+  /**
+   * Categorías con cuántos productos activos tiene cada una. `coversAll` marca las que contienen el
+   * catálogo entero: como filtro no separan nada, así que la tienda no las ofrece como opción.
+   */
+  categories: publicProcedure.query(async () => {
+    const [cats, counts, [total]] = await Promise.all([
+      db.select().from(categories).orderBy(asc(categories.sortOrder)),
+      db
+        .select({ categoryId: productCategories.categoryId, n: count() })
+        .from(productCategories)
+        .innerJoin(products, eq(products.id, productCategories.productId))
+        .where(eq(products.status, "active"))
+        .groupBy(productCategories.categoryId),
+      db.select({ n: count() }).from(products).where(eq(products.status, "active")),
+    ]);
+    const byId = new Map(counts.map((c) => [c.categoryId, c.n]));
+    return cats.map((c) => {
+      const productCount = byId.get(c.id) ?? 0;
+      return { ...c, productCount, coversAll: productCount >= (total?.n ?? 0) };
+    });
+  }),
 
   products: publicProcedure
     .input(z.object({ category: z.string().optional() }).optional())

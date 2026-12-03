@@ -97,7 +97,6 @@ export type NavItem = { label: string; to?: string; badge?: string; children?: {
  */
 export const MAIN_NAV: NavItem[] = [
   { label: "Research Peptides", to: "/shop" },
-  { label: "Bundle Pricing", to: "/shop?category=bundle-save", badge: "Save" },
   { label: "COAs", to: "/coas" },
   { label: "Contact us", to: "/contact" },
   {

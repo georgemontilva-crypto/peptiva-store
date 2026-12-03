@@ -507,8 +507,8 @@ export default function Home() {
           </div>
 
           <div className="mt-9">
-            <Link to="/shop?category=bundle-save" className="btn btn-primary">
-              See bundle pricing <Arrow />
+            <Link to="/shop" className="btn btn-primary">
+              Shop research peptides <Arrow />
             </Link>
           </div>
           <p className="mt-4 text-sm font-light text-slate">No subscription. An adult signature is required on delivery.</p>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { lockScroll } from "../lib/scrollLock";
 import { Link, useLocation } from "react-router-dom";
 import { useQuote } from "../lib/useQuote";
 import { formatPrice } from "../lib/format";
@@ -19,10 +20,10 @@ export default function CartDrawer() {
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && cart.close();
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlock();
     };
   }, [cart.isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
