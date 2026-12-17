@@ -153,8 +153,9 @@ function MobileMenu({ onClose, top }: { onClose: () => void; top: number }) {
               ) : null}
             </div>
           ) : (
-            <NavLink key={item.label} to={item.to!} end className="flex min-h-14 items-center border-b border-line text-lg font-medium text-ink">
+            <NavLink key={item.label} to={item.to!} end className="flex min-h-14 items-center gap-2 border-b border-line text-lg font-medium text-ink">
               {item.label}
+              {item.badge ? <span className="rounded-full bg-teal-soft px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-navy">{item.badge}</span> : null}
             </NavLink>
           ),
         )}

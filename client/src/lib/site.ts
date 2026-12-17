@@ -98,6 +98,7 @@ export type NavItem = { label: string; to?: string; badge?: string; children?: {
 export const MAIN_NAV: NavItem[] = [
   { label: "Research Peptides", to: "/shop" },
   { label: "COAs", to: "/coas" },
+  { label: "Affiliate Program", to: "/affiliate", badge: "Earn" },
   { label: "Contact us", to: "/contact" },
   {
     label: "More",
@@ -106,7 +107,6 @@ export const MAIN_NAV: NavItem[] = [
       { to: "/blog", label: "Research Guides", description: "Reading labels, COAs and lot records" },
       { to: "/faq", label: "FAQ", description: "Purity, shipping and storage" },
       { to: "/track-order", label: "Track order", description: "Status and tracking number" },
-      { to: "/affiliate", label: "Affiliate Program", description: "Earn on referred research orders" },
     ],
   },
 ];
